@@ -1,0 +1,6 @@
+# SPI 配置文件
+# 文件名必须是接口的全限定名
+# 每行一个实现类的全限定名
+spi.impl.AlipayServiceImpl
+spi.impl.WechatPayServiceImpl
+spi.impl.UnionPayServiceImpl

@@ -1,0 +1,3 @@
+第一行：BufferedWriter 测试
+第二行：使用 newLine() 换行
+第三行：结束
