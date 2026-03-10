@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    UserMapper.xml —— 演示 MyBatis XML 映射
+
+    面试考点：
+    1. namespace 必须与 Mapper 接口全限定名一致
+    2. id 必须与接口方法名一致
+    3. #{} 预编译防注入，${} 字符串拼接有注入风险
+    4. 动态 SQL 标签：if / where / foreach / choose / set / trim
+-->
+<mapper namespace="com.example.mybatis.mapper.UserMapper">
+
+    <!-- SQL 片段复用 -->
+    <sql id="baseColumns">
+        id, user_name, email, age, status, version, deleted, create_time, update_time
+    </sql>
+
+    <!--
+        条件查询 —— 演示动态 SQL（if + where）
+        对应接口方法：selectByCondition(String userName, Integer minAge, Integer maxAge)
+    -->
+    <select id="selectByCondition" resultType="com.example.mybatis.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM `user`
+        <where>
+            deleted = 0
+            <if test="userName != null and userName != ''">
+                AND user_name LIKE CONCAT('%', #{userName}, '%')
+            </if>
+            <if test="minAge != null">
+                AND age &gt;= #{minAge}
+            </if>
+            <if test="maxAge != null">
+                AND age &lt;= #{maxAge}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!--
+        自定义分页查询 —— MP 分页插件自动追加 LIMIT
+        对应接口方法：selectPageByStatus(Page<User> page, String status)
+    -->
+    <select id="selectPageByStatus" resultType="com.example.mybatis.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM `user`
+        WHERE status = #{status} AND deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>
